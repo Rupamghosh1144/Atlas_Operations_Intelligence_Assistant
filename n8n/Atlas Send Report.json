@@ -1,0 +1,179 @@
+{
+  "name": "Atlas Send Report",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "atlas-send-report",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "b933ceb6-c7a3-4772-accb-490094ee2a7c",
+      "name": "Webhook",
+      "webhookId": "2ef9c331-e55e-48db-935b-f2c70ba2469b"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "2e227751-358a-43b8-a6a8-df589065704d",
+              "leftValue": "={{ $json.body.recipient }}",
+              "rightValue": "^[^@\\s]+@[^@\\s]+\\.[A-Za-z]{2,}$",
+              "operator": {
+                "type": "string",
+                "operation": "regex"
+              }
+            },
+            {
+              "id": "47ecc206-cd1f-467c-9ee7-d08619560a67",
+              "leftValue": "={{ $json.body.html_report }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        224,
+        0
+      ],
+      "id": "b7c970eb-2ee8-49a9-826d-b755feba73dd",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "fromEmail": "ghoshrupam1144@gmail.com",
+        "toEmail": "={{ $('Webhook').item.json.body.recipient }}",
+        "subject": "={{ $('Webhook').item.json.body.report_title }}",
+        "html": "={{ $('Webhook').item.json.body.html_report }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        448,
+        -96
+      ],
+      "id": "7ba2299e-6cfa-4bea-806f-3f82fcbbe6ed",
+      "name": "Send an Email",
+      "webhookId": "ef3f4174-e55d-45fe-af3d-cbb693c4f9ee",
+      "credentials": {
+        "smtp": {
+          "id": "oobaPvcDeYkbM4AP",
+          "name": "SMTP account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\"status\":\"error\",\"message\":\"Invalid recipient or empty report.\"}",
+        "options": {
+          "responseCode": 400
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        448,
+        96
+      ],
+      "id": "63ca0029-ca02-4efb-a3b4-c1026fe5e85f",
+      "name": "Respond Error"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\"status\":\"success\",\"message\":\"Report emailed successfully.\"}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        608,
+        -96
+      ],
+      "id": "092bde5c-5217-4d38-8fc2-865a5a64b7a2",
+      "name": "Respond Success"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Send an Email",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send an Email": {
+      "main": [
+        [
+          {
+            "node": "Respond Success",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "b38a0711-8050-49f4-84f9-b723d66ab35c",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "b52777b963c618f08e9563c3da059f3481a299aeb7822439d34b48c9762c9e5f"
+  },
+  "nodeGroups": [],
+  "id": "j3Q1ey7IFEl9XS57",
+  "tags": []
+}
