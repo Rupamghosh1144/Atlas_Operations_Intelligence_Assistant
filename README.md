@@ -76,3 +76,11 @@ No secrets in code. `.env` is git-ignored; only `.env.example` is committed.
 
 ## Known limitations
 Keyword-based router; one SOP at a time; vector store in memory; n8n must be running locally; no forecasting or ticket editing.
+
+
+## Demo Video
+Watch the project demo here: https://drive.google.com/file/d/1iOrW-vwy_EF4tDkaL0VIWqBHajxPbXFl/view?usp=drive_link
+
+## Language model used
+This project calls its language model through an OpenAI-compatible API, configured in `.env`.
+Model used in the demo: [write the real one, e.g. DeepSeek, or the OpenRouter model name]
